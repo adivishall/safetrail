@@ -23,6 +23,7 @@ run on 2026-11-02.
 | 10 | [10_LIMITATIONS_AND_FUTURE_SCOPE.md](10_LIMITATIONS_AND_FUTURE_SCOPE.md) | genuine limitations, why they exist, ready answers, future work |
 | 11 | [11_VIVA_QUESTION_BANK.md](11_VIVA_QUESTION_BANK.md) | 115 questions in 15 categories with short and deeper answers |
 | 12 | [12_FINAL_PRESENTATION_SCRIPT.md](12_FINAL_PRESENTATION_SCRIPT.md) | 30 s, 1 min, 3 min, 5 min and 10 min scripts; why this project; conclusion |
+| 13 | [13_FOUR_PRESENTER_SCRIPT.md](13_FOUR_PRESENTER_SCRIPT.md) | the 14-slide deck and the live demo split across four presenters, with set-up steps, hand-offs and Q&A ownership |
 
 ## Recommended study order
 

@@ -6,6 +6,19 @@ follow the project's history without reading diffs.
 
 Format: `### YYYY-MM-DD — short title` then What / Why / Impact.
 
+### 2026-11-16 — Four-presenter script
+
+**What:** `presentation-preparation/13_FOUR_PRESENTER_SCRIPT.md` splits the
+14-slide deck and the live demo between four presenters: set-up steps for the
+night before and the five minutes before, spoken text for each slide, the demo as
+click-and-say tables with fallbacks, hand-off lines, a 10-minute cut, and which
+presenter answers which viva questions. The master index links it.
+
+**Why:** The project is presented by four people tomorrow.
+
+**Impact:** Documentation only. Checked that morning: the live site, GitHub Pages
+and Vercel all answered.
+
 ### 2026-11-06 — Presentation-preparation pack for the course viva
 
 **What:** A new folder, `presentation-preparation/`, with thirteen documents
