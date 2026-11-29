@@ -6,6 +6,30 @@ follow the project's history without reading diffs.
 
 Format: `### YYYY-MM-DD — short title` then What / Why / Impact.
 
+### 2026-11-29 — Complete project guide and website guide (kept outside git)
+
+**What:** Two PDFs in `SafeTrail_Complete_Pack/`, a folder listed in
+`.git/info/exclude`. The first is `SafeTrail_Complete_Guide.pdf` (39 pages), with
+every link, the project on one page, how a GPS fix is processed, a website
+guide for every page and role, the static dashboard, all data structures,
+results, testing, how to run it, deployment, a repository map, presentation and
+viva material, the paper and patent status, limitations and a glossary. The
+second is `SafeTrail_Website_Guide.pdf` (19 pages), which is the website part on
+its own. Both are built from `SafeTrail_Complete_Guide.md` by `build_guide.py`,
+which reuses `tools/build_pdfs.py` and the screenshots in `docs/final/images/`.
+
+**Why:** The team asked for every detail of the project in one place: all links,
+a PDF that explains the project, and a guide to the website.
+
+**Impact:** No project code or tracked docs changed apart from this entry. All 36
+links were opened on 2026-11-29 and returned HTTP 200, including the live site
+on Render, Pages, Vercel, the repository, all 12 pull requests and the
+deliverable files. Facts come from the existing docs and committed results; two
+wrong details in the first draft (the console's page count, and the origin of the
+standard-library rule) were corrected against the code and the docs. The guides
+name the team and say where the passwords are stored, but contain no passwords,
+which is why they stay out of the public repository.
+
 ### 2026-11-29 — IEEE paper and patent draft (kept outside git)
 
 **What:** A conference paper in the IEEE format (LaTeX, 8 pages, 26 references,
