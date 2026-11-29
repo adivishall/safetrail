@@ -6,6 +6,33 @@ follow the project's history without reading diffs.
 
 Format: `### YYYY-MM-DD — short title` then What / Why / Impact.
 
+### 2026-11-29 — IEEE paper and patent draft (kept outside git)
+
+**What:** A conference paper in the IEEE format (LaTeX, 8 pages, 26 references,
+8 figures, one results table) and a patent draft in the VIT IPR format (Word and
+PDF, 33 pages, 23 figures with reference numerals, 20 claims). Both follow the
+team's earlier ExoScope paper and patent: the same four authors and inventors and
+the same layout. They live in `SafeTrail_Paper_and_Patent/`, which is listed in
+`.git/info/exclude`, with the scripts that rebuild them: `make_figures.py`
+(diagrams and charts from `bench/results/`), `build_patent.py` (the Word file)
+and `check_overlap.py` (a rough similarity check).
+
+**Why:** The team asked for an IEEE paper and a patent draft for SafeTrail. They
+also asked that plagiarism and AI-writing scores be kept as low as honestly
+possible.
+
+**Impact:** No project code or tracked docs changed apart from this entry. Every
+number was checked against `bench/results/` or the verified figures in
+`docs/RESULTS.md`. The prose was rewritten in fresh wording, and no em dashes
+remain. `check_overlap.py` counts the words that fall inside runs of 7 or more
+words shared with the repo docs, the ExoScope documents or each other: 1.7% for
+the paper (author names and the title) and 4.8% for the patent. In the patent,
+most of that is the VIT form, the inventors' details and standard claim wording;
+it is 2.8% after the form. These are proxies, not Turnitin or AI-detector
+scores. Placeholders remain for the guide's name and details and for a patent
+search. The draft notes for the IPR cell that the code and the live site are
+already public.
+
 ### 2026-11-16 — Four-presenter script
 
 **What:** `presentation-preparation/13_FOUR_PRESENTER_SCRIPT.md` splits the
