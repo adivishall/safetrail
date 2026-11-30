@@ -6,6 +6,33 @@ follow the project's history without reading diffs.
 
 Format: `### YYYY-MM-DD — short title` then What / Why / Impact.
 
+### 2026-11-30 — One-file team pack (kept outside git)
+
+**What:** `SafeTrail_Complete_Pack/SafeTrail_Team_Pack.pdf` (152 pages,
+22.7 MB), built by `build_team_pack.py`. It opens with a cover page, a contents
+table and sharing notes, followed by six parts: the complete project guide
+(including the website guide), the IEEE paper, the patent draft, the project
+report, the technical reference and the viva guide. Bookmarks cover every part
+and its sections. The editable patent `.docx`, the paper's Overleaf zip and the
+slide deck are attached inside the PDF. The cover has four fillable password
+boxes for the live site's accounts. They ship empty, and the owner types the
+values into their own copy, so no password is written by any script or stored
+in git.
+
+**Why:** The team wanted everything in a single file to share.
+
+**Impact:** No project code or tracked docs changed apart from this entry. Each
+contents entry was checked against the page it points to, and each attachment
+was checked to be byte-identical to its source. A filled test copy, using a
+dummy value, confirmed that the boxes keep what is typed; the test copy was then
+deleted. A scan of the repository and its full history found no live password:
+`render.yaml` asks Render to generate the four values, `var/` (local generated
+passwords) is ignored, and the only password-like strings are fixed dummy values
+in the local test scripts `tools/api_e2e.py` and `tools/app_screenshots.py`. The
+pack contains the students' phone numbers (from the patent form), and once
+filled in it holds the passwords too. It is meant for the team only and stays
+out of the repository.
+
 ### 2026-11-29 — Complete project guide and website guide (kept outside git)
 
 **What:** Two PDFs in `SafeTrail_Complete_Pack/`, a folder listed in
