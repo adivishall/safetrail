@@ -6,6 +6,461 @@ follow the project's history without reading diffs.
 
 Format: `### YYYY-MM-DD — short title` then What / Why / Impact.
 
+### 2026-12-09 — Exam Guard: complete interface redesign (exam-guard repo)
+
+**What:** I rebuilt the dashboard's look and navigation. The code that finds, places and reports devices was not
+touched, and neither was the firmware.
+- **Layout.** A left menu has Overview, Find & Track, Devices, Classroom, Receivers, Alerts, Examinations and
+  Reports, with Notifications, Settings and Diagnostics below. The header shows the running exam, the classroom, a
+  clock and the status of each board. Phones get a bottom bar and a slide-out menu.
+- **Themes.** Dark and light themes are built on one set of colour tokens, with emerald / amber / red / cyan / grey
+  for status. Status is always shown with words or an icon, not colour alone. A reduce-motion option is included.
+  The icons are custom SVG drawn inside the page, so there are no emoji and nothing loads from the internet.
+- **Overview (opens first).**
+  - The exam card.
+  - Quick controls that press the real buttons: Start/End exam, Start/Stop scan, Connect.
+  - Ten counters you can click; each opens Devices already filtered.
+  - A live activity feed whose items open the device or page they are about.
+  - The classroom plan.
+- **Find & Track** is a full-screen finder.
+  - The distance is shown in large numbers.
+  - Rings pulse once per real reading. The screen states are searching / signal found / getting closer / very near
+    (the background turns green) / out of range.
+  - The location shows only what the localisation validated; otherwise it reads "LOCATION UNAVAILABLE".
+  - A bottom panel has three heights (peek / half / full). Drag it, click it or use the arrow keys. It holds the
+    details, two signal graphs and the actions: View classroom, Signal history, Mark trusted, Stop tracking, Details.
+- **Devices.** Category icons, category chips with counts, a search box and sorting.
+- **Receivers.** One card per board with its real status. The connection, scanning and LCD panels moved here.
+- **Alerts.** Filters: Open / Critical / Warning / Info / Resolved / All, with counts. Each alert has Find, Plan and
+  Acknowledge buttons.
+- **Reports** is now its own page.
+- **Classroom.** Markers glide only when a real position update moves them.
+- **Docs.** `docs/REDESIGN.md` lists every earlier feature and where it lives now.
+- **Backups.** Tag `pre-redesign-2026-12-09` and `dist/exam-guard-live.pre-redesign.html`.
+
+**Why:** The user asked for a complete premium redesign: AirTag-style precision finding and an exam-security
+command centre. The brief required keeping every feature and showing no fake statuses, measurements or locations.
+
+**Impact:**
+- All tests pass: 141 JavaScript, 48 Python, and 64 checks in the firmware relay test.
+- In Chrome in Demo mode I checked every page at desktop (1440 px) and phone (375 px) width, in dark and light
+  themes. I also tested the finder states, the bottom panel (drag, click, keyboard), the alert filters and
+  Acknowledge, counters that open filtered Devices, the theme and motion settings, and the mobile menu.
+- Fixed while testing:
+  - The finder's "Quality" field read "[object Object]".
+  - On phones the bottom panel was hidden behind the tab bar.
+  - On mid-size screens the header was crowded.
+- Updated: README, HANDOVER (§15d), START-HERE (new page names) and the teammate zip.
+- Not tested with the real boards. Committed and pushed to GitHub (adivishall/ExamGuard, main) as `8364ec8`; the
+  branch `redesign/premium-ui` and tag `pre-redesign-2026-12-09` are pushed too.
+
+---
+
+### 2026-12-09 — Exam Guard: Classroom Live showed no devices after the last fix (exam-guard repo)
+
+**What:** The previous fix made the plan show only "potentially suspicious" devices by default. In the user's room
+no device was flagged as suspicious: the earlier screenshot had only orange "other" devices (phones and laptops), no
+red ones. So after that update the plan showed nothing.
+- The default is now **All** again. **Potentially suspicious** is still a button.
+- The in-room filter stays: a board must have heard the device in the last 15 s, at −85 dBm or stronger.
+- The badges stay: devices heard by only one board are still one numbered badge.
+- When nothing is drawn, the line under the plan now turns amber and says why devices were left out.
+- I also checked that reading times use the laptop's clock, so the 15 s window cannot hide devices by mistake.
+
+**Why:** The user reported "after this update its showing absolutuly no devices".
+
+**Impact:**
+- In demo mode the default view shows all 8 devices. 141 tests pass.
+- The README, HANDOVER, START-HERE and the teammate zip are updated.
+- Not yet checked with the real boards. Committed and pushed to GitHub (adivishall/ExamGuard, main) as `ac7ebca`.
+
+---
+
+### 2026-12-09 — Exam Guard: Classroom Live showed far too many devices, bunched round the boards (exam-guard repo)
+
+**What:**
+- The user's screenshot from the real boards (M1 and S1) showed about 25 devices. Most were bunched around the two boards, far more than were actually in the room.
+- **Why there were so many:**
+  1. The firmware flags every Apple, Samsung, Google or Xiaomi advertiser. That includes phones, laptops and Find My broadcasts.
+  2. Phones change their Bluetooth address every few minutes, and each old address stayed on the plan for 45 s.
+  3. Devices in the corridor or the next room were drawn too.
+  4. A device heard by only one board was drawn as its own dot fanned out around that board.
+- **Fix:**
+  - By default the plan shows only potentially suspicious devices (earbuds, headsets, smartwatches, wearables) and the tracked device. **All** shows phones, laptops and unrecognised devices too.
+  - In every view, a device is drawn only if a board heard it in the last 15 s with a signal of at least −85 dBm.
+  - Devices heard by only one board are now one numbered badge next to that board. Hovering over it lists them.
+  - A line under the plan says how many devices were left out, and why.
+- README, HANDOVER, START-HERE and the teammate zip are updated.
+
+**Why:** The user said it was "showing wayyy too many devices than actually present and they all look very clustered".
+
+**Impact:**
+- In demo mode the plan shows 5 suspicious devices, and the note says 3 others are hidden. "All" shows all 8.
+- 1 new test was added for the in-room rule; 141 Node tests pass.
+- −85 dBm is a starting value, not measured in your room yet. If a device inside the room is left out, or one next door is shown, it can be changed (`LIVE_PRESENCE` in `live/classroom.js`).
+- The numbered badge has not been seen on screen: in the demo every device is heard by more than one board.
+- Not checked with the real boards. Committed and pushed to GitHub (adivishall/ExamGuard, main) as `4ab4be2`.
+
+---
+
+### 2026-12-09 — Exam Guard: Nodes tab showed two main ESP32s (N1 and M1) (exam-guard repo)
+
+**What:**
+- The user's screenshot of the Nodes tab showed two main boards: *N1, online* and *M1, offline*.
+- **Cause:** the board sends a few lines (boot text, LCD lines) before it says its own ID. The dashboard counted those lines under a guessed ID, M1.
+  - The boards are still on firmware 1.5, so their real ID is N1. The guess therefore became a second, offline main board.
+- **Fix:**
+  - The dashboard now waits for the board's real ID before listing it.
+  - If the main board's ID changes, the dashboard renames the existing entry instead of adding a new one.
+- **Nodes tab wording:**
+  - "Node 1 (main, USB)" is now "Main ESP32 (USB)", and "secondary" is now "Satellite".
+  - A new amber note appears when the boards still use the old names (N1, N2 …). It explains that uploading firmware 1.6 renames them to M1, S1, S2.
+- **Demo mode:** it now takes the main board's ID from the saved floor plan.
+- HANDOVER §15c and the teammate zip are updated.
+
+**Why:** The user reported that the dashboard was "showing 2 main ESP32".
+
+**Impact:**
+- In demo mode only one main board is listed, including after its ID is changed. All 140 Node tests pass.
+- The boards in the screenshot run firmware 1.5. They need 1.6 uploaded to get the M1 / S1 / S2 names.
+- The third board on the plan (R3) has never been heard. It is either not powered, not set up as a satellite, or out of range.
+- Committed and pushed to GitHub (adivishall/ExamGuard, main) as `780e4d9`.
+
+---
+
+### 2026-12-09 — Exam Guard: boards named M1 and S1, S2 …, and the missing satellite fixed (exam-guard repo)
+
+**What:**
+- **New names (firmware 1.6).**
+  - The main ESP32, the one on USB to the laptop, is now **M1**. Satellites are **S1, S2, S3 …**.
+  - The BOOT button and `ROLE SATELLITE` give a new satellite the next free S number.
+  - The board accepts only M + number as the main board's ID, and only S + number as a satellite's.
+- **Old IDs convert by themselves.**
+  - On its first 1.6 start, a board renames itself: N1/R1 becomes M1, N2 becomes S1, N3 becomes S2.
+  - A 1.6 main board also renames any older satellite it hears.
+  - The dashboard updates the saved floor plans and their calibration the first time a 1.6 main board connects. A backup of the old plans is kept in the browser.
+- **The missing satellite.** I found three causes and fixed each one:
+  1. **Two satellites set up together could take the same ID.** The dashboard then showed them as one board. Now, when two satellites share an ID, one of them moves to the next free number within a few seconds.
+  2. **A satellite whose ID wasn't on the floor plan appeared nowhere on the plan.** It now appears under the room as **"Not on the plan: S2"** (in amber) on both Classroom Live and Classroom Setup. In Setup you can click it to place it.
+  3. **A satellite only appeared after it had reported a device.** The main board already lists every satellite it hears every 2 seconds, and the dashboard now uses that list.
+- **Docs.** README, HANDOVER §15c and START-HERE now explain the new names, and START-HERE's troubleshooting has a new entry for this. The teammate zip (`dist/ExamGuard.zip`) has been rebuilt.
+
+**Why:** The teammate asked for the main ESP32 to be named with M, the satellites with S plus a number, and for every board to show in Classroom Live and Setup, because one satellite was missing.
+
+**Impact:**
+- The firmware compiles (53% of flash, no warnings in our code).
+- Tests:
+  - 6 new tests for the ID rules and the plan conversion.
+  - 140 Node tests, 48 Python tests and 64 relay checks pass.
+- In demo mode:
+  - "R1" and "N7" were refused as IDs.
+  - "m1" and "s5" were accepted and stored as M1 and S5.
+  - Positions still work.
+  - The "Not on the plan" strip appears, and clicking it places the board.
+- **Not tested on real boards yet.** The automatic rename (old IDs and duplicate IDs) needs checking with the teammate's boards. Every board needs the new 1.6 firmware uploaded.
+- Committed and pushed to GitHub (adivishall/ExamGuard, main) as `e0b6563`. Restore point: git tag `pre-board-ids-2026-12-09` (local only).
+
+---
+
+### 2026-12-09 — Exam Guard: devices shown at their estimated position, not next to the nearest board (exam-guard repo)
+
+**What:**
+- On the Classroom Live floor plan, every detected device used to be drawn next to whichever ESP32 heard it loudest, unless the room had been calibrated.
+- Now each device is placed at an estimated position. The estimate combines the signal from every board on the plan that heard it.
+- Each device has an uncertainty circle. Click a dot or a table row to see it.
+- The table shows the position in metres and the two most likely bench groups, with percentages.
+- A group is named only when it is at least 60% likely.
+- A device heard by only one board still appears next to that board, with the reason.
+- The tracked device uses the same estimate when no calibration matches, so it also reaches the session record and the reports.
+
+**Why:** The user asked for the actual location in the classroom instead of "nearest board".
+
+**Impact:**
+- In simulation, the median error is about 1.5 m with 3 boards and 1.2 m with 4. The uncertainty circle contains the true position about 85–90% of the time.
+- In the demo, 7 of 8 devices were inside their circle, with errors of 0.1–1.6 m.
+- This is still an estimate: Bluetooth signal strength cannot pin down an exact seat. Exact positions (±0.3 m) need UWB anchors.
+- 7 new tests were added, including a check that every script in the built dashboard parses. A name clash in the first version broke the page, and the old tests had not caught it.
+- Totals: 134 Node tests and 48 Python tests pass.
+- Not yet tried with the real boards.
+- Committed and pushed to GitHub (adivishall/exam-guard, main) as `fd0b555`.
+
+---
+
+### 2026-12-09 — Exam Guard: professional PDF report and 16-sheet Excel workbook (exam-guard repo)
+
+**What:** The report system was rebuilt so one recorded session produces a formal PDF report and a matching Excel
+workbook, both made inside the browser with no internet. A backup of the previous version was saved first
+(`dist/backup-before-report-2026-12-09.zip`).
+
+- **One source of figures.** A new module (`live/reportdata.js`) turns a session into a single report model:
+  device list (D001…), counts, rows, nodes, alerts, notifications and timeline. The PDF, the Excel file, the JSON and
+  the CSVs all read from it, so their numbers always agree.
+- **PDF report.** A small PDF writer was added (`live/pdf.js`), plus the layout (`live/reportpdf.js`).
+  - Contents: cover, contents page, and 11 numbered sections from the executive summary to the conclusion, plus an appendix.
+  - Every page has a header, a footer and "Page n of N". The file has bookmarks.
+  - Charts: categories, signal stability, alerts over time and node contribution. The floor plan is drawn from the recorded layout.
+  - Colours: navy, emerald, amber and red.
+- **Excel workbook.** Exactly 16 named sheets, from Executive Summary to Methodology & Data Dictionary.
+  - Every sheet has frozen headers, filters, colour rules, charts and print settings.
+  - An empty table says "No records available".
+  - The data dictionary is generated automatically from every column.
+- **Reports screen.** Pick a session and see a quick preview of it.
+  - Optional settings: a date range, the institution name, and five include/exclude options.
+  - The PDF can be previewed before downloading. Excel, JSON and per-sheet CSV downloads are also available, with a status line.
+  - The old session CSV/JSON exports are still there.
+- **Honesty rules built in.**
+  - Every value is labelled Measured / Calculated / Estimated / Inferred / Manually entered / Unavailable.
+  - Missing values show "—", never 0.
+  - Names and manufacturers are never made up.
+  - Unclear positions are not put in a row and their coordinates are left out. A stale position is shown with its time.
+  - BLE distances are left out without a calibrated model. BLE and UWB are kept apart.
+  - A message counts as "Delivered" only if the provider confirmed it.
+  - Phone numbers are masked and names cut to initials.
+  - Devices are counted once each, however often they were seen.
+  - Demo sessions are marked DEMO everywhere.
+
+**Why:** The task asked for a professional report in both formats that an examination office could file, without
+inventing or overstating anything the hardware did not measure.
+
+**Impact:**
+- Tests: 21 new scenario tests, covering:
+  - empty, single-device and five-row sessions;
+  - missing names, unknown makers, BLE-only and UWB sessions;
+  - no location, a node going offline, and alert levels;
+  - failed notifications and very large histories;
+  - the date range, serial numbers and matching figures across formats.
+- Python checks now open both files with independent readers.
+- Totals: 124 Node tests, 48 Python tests and 64 relay checks, all passing.
+- The demo session's PDF (41 pages) was checked page by page as images. The workbook was opened in Excel for Mac.
+- Not yet checked: Excel on Windows, and a report from a real hardware session.
+- The detection, location, node and alert logic was not changed.
+- Committed and pushed to GitHub (adivishall/exam-guard, main) as `6440e3a`.
+
+---
+
+### 2026-12-08 — Exam Guard 1.5: five rows, three nodes, smartwatches, Wi-Fi, alerts, WhatsApp/SMS (exam-guard repo)
+
+**What:** The big upgrade spec was built on top of 1.4. Before starting, the working 1.4 was tagged
+`v1.4-pre-upgrade` as a rollback point.
+
+- **Five-row classroom.** Rows R1–R5 with benches and coordinates in metres.
+  - Each calibration point records every node's signal for 10–40 s and keeps the median, spread and quality.
+  - *Validate calibration* tests the points against each other. It decides whether the page may show only rows, or rows and benches.
+  - A *Location accuracy test* stores the real error at known benches.
+- **Three nodes.** N1 (main, on USB) and N2/N3 (on power banks).
+  - Each sends a heartbeat every 2 s. The new Nodes tab shows online / stale / offline, packet loss and memory.
+  - Every node's reading is kept separately, with the time it was measured.
+  - N1 now also reports its own readings of every flagged device once a second, which the front rows needed.
+- **Smartwatches** are sorted into confirmed / probable / generic wearable / unknown, with the evidence shown. A model name is never invented.
+- **Wi-Fi.** Nodes can scan for access points and tell routers from phone hotspots.
+  - Phones connected to Wi-Fi cannot be seen this way. They come only from a router's own client list.
+  - The BLE loss during a Wi-Fi scan is measured.
+- **Alerts.** A new Alert Centre covers detected, approaching, nearby, critical, disappeared, reappeared, moved, monitored group, node failure and new hotspot alerts.
+  - Settings: thresholds, hysteresis, confirmation, cooldown and priorities.
+  - A different buzzer pattern per alert type.
+  - A response-time test.
+- **WhatsApp/SMS (optional).** A small local service (`backend/notify_server.py`) holds the account keys in environment variables, never in the page.
+  - It needs recorded consent per recipient and keeps a delivery history.
+  - Detection works without it.
+- **New screens and report.**
+  - New tabs: Command Centre, Rows & Calibration, Nodes, Wi-Fi, Alert Centre, Notifications. A distance-ring radar is shown (no direction).
+  - The Excel report goes from 9 to 21 sheets. Raw readings are kept apart from calculated estimates, and every row is marked Measured or DEMO.
+- **Bugs fixed:**
+  - Unnamed devices are no longer given made-up names.
+  - A brand's company ID alone no longer marks a phone as suspicious.
+  - Old relayed readings are no longer shown as live.
+  - Several demo-mode errors are fixed.
+  - The WhatsApp API version is updated to v23.0.
+- **New docs:** `docs/HANDOVER.md` (the 18 handover points), `docs/HARDWARE.md` (GPIO, wiring, power, placement), and both as one PDF (`docs/ExamGuard_1.5_Handover.pdf`).
+
+**Why:** The team asked for row-level localisation across a five-row room with three ESP32s, smartwatch and hotspot
+detection, better alerts and optional phone notifications. The answers had to stay honest about what Bluetooth can and
+cannot measure.
+
+**Impact:**
+- Firmware 1.5 compiles with no warnings (53% of flash). It needs the "Huge APP" partition setting, because Wi-Fi scanning makes it bigger.
+- 114 Node tests, 48 Python tests and 64 packet checks pass.
+- **Demo mode in the browser (simulated numbers only):**
+  - Ten calibration points reached row-level validation.
+  - The last accuracy test placed a phone at R3-B3 one row off (R4, Low confidence).
+  - Simulated readings without noise land in the right row.
+- **Not yet tested:** physical boards, a real classroom, and real WhatsApp/SMS sending.
+- WhatsApp and Twilio prices were checked on the official pages. The Indian WhatsApp rate is in Meta's rate card and was not copied.
+- The share zip, README and START-HERE are updated.
+- Pushed to GitHub `main` as 17963a9, plus 7544731 (handover restore steps). The `v1.4-pre-upgrade` rollback tag was pushed too.
+
+### 2026-12-08 — Exam Guard 1.4: only the main ESP32 on the laptop, renaming, "where is each device" (exam-guard repo)
+
+**What:** Three problems reported after 1.3 were fixed:
+- **IDs could not be changed.** The page redrew the board editor every half second, so a text box lost the cursor after
+  one key. The "new ID" box was also wiped every half second. Both now keep what you type. Satellites can also be
+  renamed from the dashboard (*Rename*): the main ESP32 sends the new ID to that satellite over Bluetooth, the satellite
+  saves it, and the floor plan and calibration follow. *Set ID* renames the main board.
+- **The site still needed every ESP32 on the laptop.** Setting a satellite up needed a USB cable and the Serial
+  Monitor, and satellites were only heard while the main board scanned. Now the main ESP32 listens all the time. A board
+  becomes a satellite without a laptop by holding its BOOT button for 3 s. It takes the next free ID (R2, R3 …) and its
+  LED blinks that number. The USB "connect another receiver" button is now under *Advanced*.
+- **It was hard to see what is where.** The Classroom Live map labels each board: a round marker for the main board on
+  USB, a square for each satellite. Every detected device is drawn as a coloured dot next to the board that hears it
+  loudest. A new *Where each device is* table lists each device's nearest board, where that board is in the room
+  (*left wall, next to Group A*) and the signal at every board. *Place on plan* adds a heard satellite to the plan.
+  The *Currently selected device* panel was also unreadable at laptop width (one letter per line); fixed.
+
+**Why:** The team has one laptop and separate power banks, so the satellites have to send their data to the main ESP32
+by themselves.
+
+**Impact:**
+- Firmware 1.4 compiles at 87% of flash, with no warnings.
+- The relay packet format gains a CONFIG message for renaming; packet tests went from 38 to 47 checks, all passing.
+- 81 Node and 31 Python tests pass.
+- In demo mode in the browser: satellites appeared with no scan running, typing in the ID boxes kept the text,
+  R4 → R5 rename updated the board list and the saved plan, and the map and table placed devices next to their nearest
+  board.
+- **Not yet run on real boards** (BOOT button, rename over Bluetooth and always-on listening). README, START-HERE and
+  the share zip were updated. Nothing was committed or pushed.
+
+### 2026-12-08 — Exam Guard 1.3: satellite ESP32s send readings over Bluetooth (exam-guard repo)
+
+**What:** The two extra ESP32s no longer need a USB cable to the laptop.
+- Each one is set once to *satellite* (`ID R2`, then `ROLE SATELLITE` in the Serial Monitor) and then runs on its own
+  power, such as a power bank.
+- A satellite scans for devices and broadcasts what it hears in its own Bluetooth advertisement.
+- The main ESP32, still on USB, picks those broadcasts up while it scans or tracks and forwards them to the dashboard.
+  It also broadcasts which device it is tracking, so the satellites report that one first.
+- The dashboard shows the satellites as *relaying*, with their link strength. It uses their readings for bench-group
+  location, and lists devices only a satellite can hear as *via R2*. Those can be tracked too.
+
+**Why:** The team has three separate power sources, not three USB ports on one laptop. Version 1.2 assumed every ESP32
+was plugged into the laptop.
+
+**Impact:**
+- Firmware 1.3 compiles at 86% of flash, with no warnings.
+- The packet format is in `relay_proto.h`, with 38 checks that run on a PC.
+- In demo mode the plan's receivers act as satellites. In the browser, a device only satellites could hear was tracked
+  and placed in a group from their readings alone.
+- 81 Node and 31 Python tests still pass.
+- **Not yet run on real boards.** Satellites are heard only while the main board scans or tracks. README and
+  START-HERE explain the setup, and the share zip was rebuilt.
+
+### 2026-12-07 — Exam Guard: bench groups, device identification, Excel report (exam-guard folder, outside git)
+
+**What:** Three features were added to Exam Guard (`~/Projects/exam-guard`), along with firmware 1.2:
+- **Classroom bench groups.** A classroom plan editor (groups, benches, UWB anchors and BLE receivers you drag into
+  place) and a *Classroom Live* tab. The live tab shows which group the tracked device is in. Locations come from UWB
+  distances to 3–4 anchors, or from Bluetooth signal patterns recorded at extra ESP32 receivers. When the data is not
+  good enough it says *ambiguous* or *unavailable*.
+- **Better device identification.** Each device's brand, category and model are worked out from what it broadcasts. A
+  *Retrieve Device Information* button reads the maker and model from the device itself; a serial number is read only
+  when you tick that you are authorised. Names you type by hand are kept separate from the automatic result.
+- **Excel report.** *DOWNLOAD EXAMINATION REPORT* writes a 9-sheet .xlsx with charts, filters, frozen headers and
+  colour-coded statuses. It is written by the dashboard itself, offline, with no library. Any sheet can also be saved
+  as CSV.
+
+**Why:** The team's specification asked for all three. It also set firm rules: never invent a location or a phone
+model, never treat a Bluetooth address as a serial number, and never mix demo data into a real report.
+
+**Impact:**
+- Tests: 81 Node tests and 31 Python tests pass, including the 24 existing backend tests.
+- Firmware 1.2 compiles for the ESP32 at 85% of flash, with no warnings.
+- The sample report opened in Microsoft Excel and Apple Numbers without repair prompts. Numbers only asked to
+  substitute the Consolas font.
+- In demo mode in the browser, these all worked: the plan editor, tracking with group placement, the Identify dialog
+  with the information read, and the XLSX and CSV downloads.
+- Three bugs were fixed along the way:
+  - New anchors and receivers were stacked on one spot.
+  - Group labels overlapped on small boxes.
+  - The Identify dialog stayed on "Reading…" after the read finished.
+- **Not tested on real hardware:** the multi-receiver and UWB parts still need 2 more ESP32s, or UWB anchors plus a
+  gateway. With one ESP32 the dashboard says bench location is *NOT AVAILABLE*.
+- README and START-HERE were updated.
+
+### 2026-12-01 — SIH problem statement named in the VIT deck (kept outside git)
+
+**What:** The VIT-format deck now says the project comes from Smart India
+Hackathon 2025 problem statement SIH25002 (Ministry of Development of North
+Eastern Region). This appears as a line on slide 1 under the project title, in
+the footer of slide 2, and in slide 1's speaker notes. Adi's opening in the
+presentation script says it too, as do his short version and cue card.
+
+**Why:** The team asked for the deck to name the Smart India Hackathon problem
+statement and its number.
+
+**Impact:** No project code changed. The wording matches the README and the
+course brief: only the number and the ministry are given, since the
+statement's official title is not recorded in the repository. Both slides were
+checked in the preview: the new lines fit on one line each, without overlap.
+Adi's part grew to about 540 words, still about 4 minutes.
+
+### 2026-12-01 — Project guide's name filled in (kept outside git)
+
+**What:** Dr. Snehal Rathi is now named as the project guide in four places:
+slide 1 of the VIT-format deck, the IEEE paper's acknowledgment, and the patent
+draft's inventor table and signature table. The presentation script and the
+complete guide were updated to match. Everything was rebuilt: the deck, the
+paper (PDF and Overleaf zip), the patent (Word and PDF), and the script and
+guide PDFs.
+
+**Why:** The team gave the guide's name.
+
+**Impact:** No project code changed. In the patent table, the guide's
+nationality, department, e-mail and phone are still blank to fill in. The paper
+names her with the institute only, since her department was not given. The
+filled team pack holds the passwords, so it was not edited; its guide pages
+still list the guide's name as a to-do.
+
+### 2026-12-01 — VIT-format deck and presentation script (kept outside git)
+
+**What:** Two files in `SafeTrail_Complete_Pack/`:
+
+- `SafeTrail_DS_Presentation_VIT.pptx`, a 12-slide deck in the VIT course-project
+  review format, built by `build_vit_deck.py`. It uses the team's LDM review deck
+  as its template, keeping the VIT theme, logo, title slide and closing slide.
+  Slide 1 now names the Data Structures course and SafeTrail, with a placeholder
+  for the guide. Slides 2–11 were rebuilt for SafeTrail in the template's style:
+  introduction, methodology, architecture, the data-structures core, program
+  flow, technologies, syllabus concepts, concepts beyond the syllabus, final
+  output and conclusion. Every slide has speaker notes.
+- `SafeTrail_Presentation_Script.pdf` (13 pages), built by `build_script.py`. It
+  follows the new deck in the team's LDM speaking order: Adi (slides 1–3, about
+  4 minutes, spoken in full with stage directions), then Aarav (4–6), Aarnav
+  (7–9) and Aaron (10–12, including the live demo). It also has set-up steps, a
+  10-minute version, short answers to Adi's likely questions, who answers what,
+  and cue cards.
+
+**Why:** Adi opens the course-project presentation, three teammates follow, and
+the presentation needs a deck in the VIT format.
+
+**Impact:** No project code changed. A scan found no LDM text or images left in
+the deck. Keynote's scripted export crashes on this macOS version, even on the
+untouched LDM deck, so the slides were checked with a preview drawn in Chrome
+from the deck's own shapes, using PowerPoint's Calibri font. The preview was
+first calibrated against the LDM deck's real PDF. It found no text overflowing
+its box, apart from one false positive that the original deck shares. The deck
+stays out of git because its title slide carries the students' PRNs, phone
+numbers and e-mails. Each part of the script was timed from its word count to
+fit its slot.
+
+### 2026-11-30 — Team pack without the paper and patent
+
+**What:** The IEEE paper and the patent draft were removed from the owner's
+filled copy of `SafeTrail_Team_Pack.pdf`, together with their two attachments
+(the patent `.docx` and the paper's Overleaf zip). The pack is now 111 pages
+and 10.5 MB: the guide, the project report, the technical reference and the
+viva guide, with the slide deck attached. The contents page, the bookmarks and
+the cover notes were updated to match. `build_team_pack.py` builds the same
+layout. It now refuses to overwrite a pack whose password boxes are filled in,
+and takes `--out` to build elsewhere.
+
+**Why:** The team asked for the pack without the paper and the patent.
+
+**Impact:** No project code changed. The page holding the four password boxes
+was kept as it was; only the notes above the boxes were replaced. No password
+was read, printed or copied during the edit. Checks after the edit: all four
+boxes still filled, no text from the paper or patent left (including the
+students' phone numbers), and the attachments gone from the file's bytes. The
+pack, which holds the passwords, stays out of git. The guide inside it still
+mentions in Part 12 that the drafts exist.
+
 ### 2026-11-30 — One-file team pack (kept outside git)
 
 **What:** `SafeTrail_Complete_Pack/SafeTrail_Team_Pack.pdf` (152 pages,
