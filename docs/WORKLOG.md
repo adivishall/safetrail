@@ -6,6 +6,86 @@ follow the project's history without reading diffs.
 
 Format: `### YYYY-MM-DD — short title` then What / Why / Impact.
 
+### 2026-12-19 — Exam Guard: ESP32 → STM32 (NUCLEO-WB55RG) migration (exam-guard repo, branch stm32-migration)
+
+**What:**
+- **Audit.** I checked the whole system first.
+  - Most of the "intelligence" runs in the dashboard, not on the boards: distance filters, the five-row localisation,
+    alerts, sessions and reports.
+  - The three ESP32 boards talk to each other through BLE advertising, not ESP-NOW.
+  - No STM32 board was named anywhere, and there was no UWB firmware.
+- **Board.** You chose the NUCLEO-WB55RG. Its STM32WB55RG chip has a built-in Bluetooth radio but no Wi-Fi.
+- **Safety first.** I made a checkpoint tag `pre-stm32-2026-12-19` and a branch `stm32-migration`, and moved the
+  ESP32 firmware to `firmware/legacy-esp32/`. It still compiles there, so you can roll back.
+- **STM32 firmware** in `firmware/stm32/`:
+  - A faithful port of the ESP32 logic: same commands, same JSON messages, same detection rules (checked identical by
+    the tests), and the same BLE relay packets, so ESP32 and STM32 boards can be mixed.
+  - Settings kept in flash as a versioned record, so saving them often does not wear the flash out.
+  - A driver for an add-on Wi-Fi module (ESP-AT firmware), which the STM32 needs for Wi-Fi scanning.
+  - The Device-Information read (`INFO`) rebuilt on ST's Bluetooth stack.
+  - A board layer built on ST's own example code, with pins taken from ST's board files.
+  - Three ready-to-flash images: M1 (main) and S1/S2 (secondary receivers).
+- **Dashboard.** Small changes only:
+  - It recognises ST's USB port.
+  - It shows the platform and what the board reports it can do.
+  - It asks the board for its status after connecting. An STM32 does not restart when the port opens, so it would
+    otherwise never say which firmware it runs.
+  - Wording now says "board" instead of "ESP32" where it is about the user's board.
+- **Documentation.** `docs/STM32_MIGRATION.md` covers the inventory, hardware details, pin map, wiring, power, bill
+  of materials, protocol, how settings move over, build and flashing steps, the test plan and known limits.
+
+**Why:** The user asked for a complete migration of the Exam Guard hardware and firmware to STM32, keeping every
+feature, without invented hardware details or claimed hardware tests.
+
+**Impact:**
+- **Build.** All three images compile for the STM32WB55RG with 0 errors and 0 warnings: 62 KB of 512 KB flash and
+  77 KB of 192 KB RAM.
+- **Tests.**
+  - The firmware logic passes 595 checks on the Mac.
+  - The real dashboard, connected to the firmware running as a simulator, passes 19 of 19 checks: scan, tracking,
+    satellites, Wi-Fi, exam and PDF report.
+  - The existing suites still pass: JS 141, Python 39, relay 64.
+- **Not tested on a real STM32 board,** because none was available. The hardware checklist is in section 15 of the
+  migration doc.
+- Wi-Fi needs one extra module per node.
+- Committed and pushed on the `stm32-migration` branch (`51d7d7b`, adivishall/ExamGuard), together with tag `pre-stm32-2026-12-19`. `main` and the teammate zip are unchanged.
+
+---
+
+### 2026-12-18 — Exam Guard: demo video in the style of the reference walkthrough (exam-guard repo, video-output/)
+
+**What:** I made a 3 min 23 s demo video of the real Exam Guard dashboard, in the editing style of the user's reference
+video. It is saved in `exam-guard/video-output/`.
+- **Analysis.** I studied the reference first: its frames, cuts, audio spectrum and loudness. It has a navy title
+  card, the browser window on a bright wallpaper, smooth zooms, a big cursor, a voiceover with no music, and
+  word-by-word captions in a black box at the bottom centre.
+- **Recording.** I recorded the app in Demo mode with Playwright and Chrome, at 2880 × 1620 and about 26 fps. The
+  script clicked through every feature: connect, scan, suspicious devices, device list, Find & Track (rings, very
+  near, details panel, graphs), classroom plan and uncertainty, calibration, receivers, Wi-Fi hotspot detection,
+  Alert Centre, WhatsApp/SMS settings, exam start/end and summary, and the PDF report. It also logged cursor, clicks
+  and zoom targets.
+- **Narration and edit.** The narration is 19 short segments read by the macOS Samantha voice. The edit was built
+  in Python and FFmpeg: camera zooms, a drawn cursor, word-by-word captions, title and end cards, and voice levelled
+  to −16 LUFS.
+- **Files.** `project-demo.mp4` (also as `exam-guard-demo.mp4`), `video-script.md`, `video-production-notes.md`,
+  `captions.srt`, and `project-assets/` (cards, wallpaper, cursor, narration, and the recording/editing tools).
+
+**Why:** The user asked for a demo video that matches their reference video. The brief said: run the real app,
+caption it, and be accurate about what is simulated.
+
+**Impact:**
+- The video decodes cleanly (H.264 High 1080p30, AAC). I checked a frame every 2 s: zooms, captions and cards are
+  right.
+- **Honesty.** It says throughout that the data is simulated. The narration and end card say the firmware hasn't
+  been tested on physical boards. Distances are called estimates. Nothing is claimed to be sent by WhatsApp/SMS.
+- **Limits.**
+  - Chrome's native "end exam?" confirm box can't be captured headlessly.
+  - The voice is synthetic.
+  - I couldn't listen to the audio myself.
+- The app wasn't changed. Nothing was committed (`video-output/` is untracked), as the brief asked.
+
+---
+
 ### 2026-12-18 — Exam Guard: Demo mode looked almost empty on a new laptop (exam-guard repo)
 
 **What:** I opened the teammate zip as a new laptop would: fresh browser, nothing saved. Then I tested every page in
