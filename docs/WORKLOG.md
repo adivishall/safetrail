@@ -6,6 +6,42 @@ follow the project's history without reading diffs.
 
 Format: `### YYYY-MM-DD — short title` then What / Why / Impact.
 
+### 2026-12-18 — Exam Guard: Demo mode looked almost empty on a new laptop (exam-guard repo)
+
+**What:** I opened the teammate zip as a new laptop would: fresh browser, nothing saved. Then I tested every page in
+Demo mode.
+- **The problem.** With no classroom saved, the demo showed one board, an empty classroom plan and "No classroom
+  layout" everywhere. My earlier tests ran in a browser that already had a classroom saved, so they looked much
+  fuller.
+- **Sample classroom.** On a laptop with no classroom saved, Demo mode now adds a clearly named "Demo classroom
+  (sample)": five rows, the main board M1 and two satellites S1 and S2. It is deleted when the demo stops or the page
+  is reopened. It is never added when a real classroom exists, so a real report can't pick it up by accident.
+- **Try Demo mode button.** The Overview has a new "Try Demo mode" button when no ESP32 is connected. Before, the
+  demo button was hidden inside Find & Track.
+- **START-HERE** now explains Demo mode. It also says how to tell an old copy (tabs across the top, opens on
+  "Distance") from the new one (left menu, opens on Overview).
+
+**Why:** The user said that on a friend's laptop "i cant see much changes" and asked me to check every feature.
+
+**Impact:**
+- Checked on a fresh copy in Demo mode, with no errors:
+  - Overview, the finder, the bottom panel, trust, details, back and resume
+  - Devices: search, sort and categories
+  - Receivers (3 of 3 online) and the Classroom plan with devices on it
+  - Alerts and Acknowledge
+  - Starting an exam, and ending it with the confirm step
+  - The Reports PDF preview with all 16 sheets
+  - Notifications, Diagnostics and the theme setting
+  - Stopping the demo, which removes the sample classroom
+- Tests: 141 JavaScript tests pass. 39 Python tests pass; the Excel test was skipped because its Python package
+  isn't installed in the project's environment.
+- The teammate zip is rebuilt.
+- Committed and pushed to GitHub (adivishall/ExamGuard, main) as `bf54a31`. I also pointed the git remote at the repo's
+  new address.
+- The friend may simply have opened an old ExamGuard.html. START-HERE now says how to check.
+
+---
+
 ### 2026-12-09 — Exam Guard: complete interface redesign (exam-guard repo)
 
 **What:** I rebuilt the dashboard's look and navigation. The code that finds, places and reports devices was not
