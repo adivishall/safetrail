@@ -6,6 +6,92 @@ follow the project's history without reading diffs.
 
 Format: `### YYYY-MM-DD — short title` then What / Why / Impact.
 
+### 2026-12-23 — Exam Guard: made demo-ready for the January 8–9 faculty review (exam-guard repo, branch demo-jan-2027)
+
+**What:**
+- **Audit.** I compared `main` and `stm32-migration` and checked what Demo mode already covered. Gaps: the simulation
+  used random numbers (no two runs alike), and there was no phone, no trusted device, and no way to show a receiver
+  failing or a device going out of range.
+- **Repeatable Demo mode.** Every simulated value now comes from a fixed seed, and movement and events are timed from
+  the start of the demo. Three runs gave the same devices, the same 28-page report and the same 78.6 % S2
+  availability.
+- **New demo content:**
+  - a phone (Galaxy S23);
+  - an invigilator's phone that is trusted during the demo and removed from the trusted list afterwards;
+  - two presenter buttons: "Switch S2 off (30 s)" and "Tracked device out of range (15 s)".
+- **Report wording.** It now says "Receiver node" instead of "ESP32 node", since the boards may be ESP32 or STM32.
+- **Small usability fix.** "Stop tracking" goes back to the device list.
+- **Automatic checks.**
+  - The whole 16-step demo now runs in a real browser automatically, including calibration, exam, alerts and report
+    downloads.
+  - A second script opens the downloaded PDF and Excel and checks what is inside them: exam details, receivers and
+    S2's drop-out, device categories, the trusted phone, alerts and their acknowledgement, row estimates with
+    confidence, calibration, and DEMO labels.
+- **Documents.**
+  - `docs/DEMO_RUNBOOK.md`: laptop set-up, 10-minute preparation, a 12-minute script with the expected screens,
+    serial-connection recovery, reports, and limitations.
+  - `docs/HARDWARE_BRINGUP_CHECKLIST.md`.
+  - `docs/DEMO_READINESS.md`: test results and genuine blockers.
+  - The teammate zip is refreshed.
+
+**Why:** The user must demonstrate Exam Guard to the faculty guide on 8 or 9 January 2027 and asked for a reliable,
+repeatable demonstration without pretending simulated data came from real boards.
+
+**Impact:**
+- **All tests pass.**
+  - JS 141, Python 48 (the Excel/PDF test now actually runs), STM32 firmware logic 595, relay 64, STM32 dashboard
+    bridge 19.
+  - The full demo ran 3 times in a row: 36 of 36 checks each time, and the report check 38 of 38 each time.
+- **Honest result.** With simulated readings from three boards, calibration validation says row accuracy is 60–70 %.
+  So every row estimate stays at Low confidence and no bench is ever named; the runbook presents this as it is.
+- **Blockers.**
+  - The STM32 boards are still untested on hardware.
+  - Real-room accuracy is unmeasured.
+  - Wi-Fi on STM32 needs extra modules.
+  - There is no UWB hardware.
+- Committed and pushed on branch `demo-jan-2027` (adivishall/ExamGuard).
+
+---
+
+### 2026-12-20 — SafeTrail demo video (video-output/, kept outside git)
+
+**What:** A finished demo video and everything behind it, in `video-output/`:
+
+- `project-demo.mp4` (also saved as `safetrail-demo.mp4`): 3:24, 1920 × 1080 at
+  30 fps, H.264 video with AAC audio, 41 MB. It goes through the project in 15
+  scenes: the problem, the overview map, the C++ engine settings, Ravi entering
+  the rockfall closure (approaching, uncertain, inside), alert ranking, incident
+  merging, dispatch (1.53 km by road; A* settled 759 junctions where Dijkstra
+  needs 5,534), Tenzin's offline phone syncing back, Investigation with a Merkle
+  proof check, the Data Structures Lab, and the committed benchmarks.
+- `captions.srt` (125 captions, also burned into the video), `video-script.md`
+  (narration with timestamps and what is on screen) and
+  `video-production-notes.md` (how it was made, what was edited, where each
+  number comes from, the checks, and limitations).
+- `project-assets/`: title and end cards, backdrop, cursor, music, narration
+  audio, two stills, and the pipeline. `pipeline/make_video.sh` rebuilds the
+  whole video from scratch.
+
+**Why:** The team asked for a professional demo video in the same editing style
+as the VerifyOnce reference and the earlier ExoScope and Exam Guard videos, with
+compulsory captions.
+
+**Impact:** No project code or data changed. The video was recorded on a
+separate local copy of SafeTrail (built in a scratch folder, run on
+127.0.0.1:8091 with throwaway passwords that were deleted afterwards), not on
+the public Render site. `video-output/` is listed in `.git/info/exclude`, so git
+ignores it.
+
+The narrated numbers were read off the screen during recording. The repository
+docs quote 1.54 km, 772 and 5,557 for the same incident; those values appear
+later in the walkthrough, after more alerts join, so the video uses the values
+on screen at that moment. Every tourist is marked as simulated. The benchmark
+figures are the committed results from one laptop, and the video says so.
+
+Known limits: the voice is the built-in macOS voice Samantha, and two waits for
+the simulated clock are fast-forwarded with a short blur. The whole export was
+reviewed frame by frame before delivery.
+
 ### 2026-12-19 — Exam Guard: ESP32 → STM32 (NUCLEO-WB55RG) migration (exam-guard repo, branch stm32-migration)
 
 **What:**
